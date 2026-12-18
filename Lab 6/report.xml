@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<report>
+    <title>Лабораторная №6. Аннотации</title>
+    <author>Сукманова Анастасия ИТ-1</author>
+
+    <!-- ================= ЗАДАНИЕ 1. АННОТАЦИИ ================= -->
+    <task name="Задание 1. Аннотации">
+
+        <section name="Задача 1. @Invoke">
+            <description><![CDATA[
+Разработайте аннотацию @Invoke:
+• Целью может быть только МЕТОД
+• Доступна во время исполнения программы
+• Не имеет свойств
+Создайте класс с несколькими методами и проаннотируйте хотя бы один.
+Реализуйте обработчик (Reflection API), который находит методы с @Invoke и вызывает их автоматически.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Создана аннотация @Invoke с @Target(ElementType.METHOD) и @Retention(RetentionPolicy.RUNTIME).
+В классе Example методы first() и third() помечены @Invoke, метод second() — нет.
+В task11 через clazz.getDeclaredMethods() получается массив методов, в цикле
+проверяется method.isAnnotationPresent(Invoke.class), и при наличии вызывается
+method.invoke(example).
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 2. @Default">
+            <description><![CDATA[
+Разработайте аннотацию @Default:
+• Целью может быть ТИП или ПОЛЕ
+• Доступна во время исполнения программы
+• Имеет обязательное свойство value типа Class
+Проаннотируйте класс, указав тип по умолчанию.
+Напишите обработчик, который выводит имя указанного класса по умолчанию.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Аннотация @Default имеет цель {TYPE, FIELD} и обязательное Class<?> value().
+В Example применена к классу (@Default(String.class)) и к полю value (@Default(Integer.class)).
+task12 проверяет isAnnotationPresent(), извлекает getAnnotation() и выводит
+value().getSimpleName(); аналогично для поля через getDeclaredField("value").
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 3. @ToString">
+            <description><![CDATA[
+Разработайте аннотацию @ToString:
+• Целью может быть ТИП или ПОЛЕ
+• Доступна во время исполнения программы
+• Необязательное свойство value с вариантами YES/NO, по умолчанию YES
+Проаннотируйте класс @ToString, а одно поле — @ToString(Mode.NO).
+Создайте метод, формирующий строковое представление объекта только по полям с YES.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Созданы enum Mode (YES, NO) и аннотация @ToString с Mode value() default Mode.YES.
+Класс Example помечен @ToString, поле password — @ToString(Mode.NO).
+task13 перебирает поля через getDeclaredFields(); если над полем аннотация со значением NO,
+поле пропускается; иначе через setAccessible(true) и get(example) извлекается значение
+и формируется строка вида ИмяКласса{поле=значение, ...}.
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 4. @Validate">
+            <description><![CDATA[
+Разработайте аннотацию @Validate:
+• Целью может быть ТИП или АННОТАЦИЯ
+• Доступна во время исполнения программы
+• Имеет обязательное свойство value типа Class[]
+Проаннотируйте класс, передав список типов для проверки.
+Реализуйте обработчик, который выводит, какие классы указаны в аннотации.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Аннотация @Validate имеет цель {TYPE, ANNOTATION_TYPE} и Class<?>[] value().
+Применена к Example и к другим аннотациям (@Invoke, @Default).
+task14 вызывает validate(), который проверяет наличие аннотации, извлекает массив
+Class<?>[] и выводит имена через getSimpleName() в цикле.
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 5. @Two">
+            <description><![CDATA[
+Разработайте аннотацию @Two:
+• Целью может быть ТИП
+• Доступна во время исполнения программы
+• Два обязательных свойства: first типа String и second типа int
+Проаннотируйте класс, передав строковое и числовое значения.
+Реализуйте обработчик, который считывает и выводит значения этих свойств.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Аннотация @Two имеет цель TYPE и два обязательных свойства без default:
+String first() и int second(). Example проаннотирован @Two(first = "Hello!", second = 8).
+task15 проверяет наличие аннотации, получает экземпляр и выводит значения
+через first() и second().
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 6. @Cache">
+            <description><![CDATA[
+Разработайте аннотацию @Cache:
+• Целью может быть ТИП
+• Доступна во время исполнения программы
+• Необязательное свойство value типа String[], по умолчанию пустой массив
+Проаннотируйте класс, указав несколько кешируемых областей.
+Создайте обработчик, который выводит список областей или сообщение, что список пуст.
+            ]]></description>
+
+            <algorithm><![CDATA[
+Аннотация @Cache имеет цель TYPE и String[] value() default {}.
+Example проаннотирован @Cache({"a", "b", "c", "d"}).
+task16 извлекает массив строк; если длина 0 — выводится сообщение о пустом списке,
+иначе цикл печатает все области. Метод возвращает String[] для тестов.
+            ]]></algorithm>
+        </section>
+
+    </task>
+
+    <!-- ================= ЗАДАНИЕ 2. ТЕСТИРОВАНИЕ ================= -->
+    <task name="Задание 2. Тестирование">
+
+        <section name="Задача 1. Тест к @ToString">
+            <description><![CDATA[
+Напишите тест JUnit к методу, формирующему строковое представление по @ToString.
+• Проверить, что в строке отображаются только поля с @ToString(Mode.YES) или без аннотации.
+• Убедиться, что поля с @ToString(Mode.NO) не попадают в вывод.
+            ]]></description>
+
+            <algorithm><![CDATA[
+В ExampleTest созданы тестовые методы. shouldContainAllowedFields создаёт Example,
+вызывает Main.task13() и через Assertions.assertTrue(result.contains("age=20"))
+проверяет наличие разрешённых полей. shouldNotContainForbiddenFields через
+Assertions.assertFalse() проверяет, что имя password и его значение (123)
+отсутствуют в итоговой строке.
+            ]]></algorithm>
+        </section>
+
+        <section name="Задача 5. Тест к @Cache">
+            <description><![CDATA[
+Реализовать тест JUnit для класса, использующего @Cache.
+• Проверить корректное считывание value.
+• Реализовать мок-тест (Mockito или встроенные подстановки), имитирующий обращение к кешу.
+• Проверить, что при пустом массиве кеширование не производится.
+• Отдельный тест для случая с несколькими именованными областями.
+            ]]></description>
+
+            <algorithm><![CDATA[
+В ExampleTest создан класс-пустышка EmptyCacheClass с пустой @Cache.
+Вспомогательный метод mockCacheEngine имитирует обращение к кешу (true, если массив не пуст).
+shouldReadCacheValue через рефлексию проверяет, что value у Example не пуст.
+shouldNotCacheWhenArrayIsEmpty проверяет, что для пустого массива мок возвращает false.
+shouldCacheWhenMultipleAreasExist проверяет, что в массиве у Example больше одного элемента
+и среди них есть "a".
+            ]]></algorithm>
+        </section>
+
+    </task>
+
+    <conclusion><![CDATA[
+В ходе работы изучены аннотации Java и Reflection API: создание аннотаций с различными
+целями (TYPE, FIELD, METHOD, ANNOTATION_TYPE), свойствами (Class, Class[], String[], enum,
+обязательные и со значениями по умолчанию), а также обработчики, читающие аннотации
+через isAnnotationPresent/getAnnotation и вызывающие методы/читающие поля через invoke/get.
+Написаны JUnit-тесты, проверяющие фильтрацию полей по @ToString и логику кеширования @Cache.
+    ]]></conclusion>
+</report>
